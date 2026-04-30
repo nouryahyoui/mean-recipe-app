@@ -1,0 +1,73 @@
+<div class="container">
+  <div class="back">
+    <a routerLink="/recettes" class="btn btn-secondary">← Retour</a>
+  </div>
+
+  <div class="form-card">
+    <h1>{{ isModification ? '✏️ Modifier la recette' : '➕ Nouvelle recette' }}</h1>
+
+    <div class="alert alert-danger" *ngIf="erreur">{{ erreur }}</div>
+
+    <div class="form-group">
+      <label>Nom de la recette *</label>
+      <input type="text" [(ngModel)]="recette.nom" placeholder="Ex: Sushi au saumon"/>
+    </div>
+
+    <div class="form-group">
+      <label>Description *</label>
+      <textarea [(ngModel)]="recette.description" rows="3"
+        placeholder="Décrivez la recette..."></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Catégorie *</label>
+        <select [(ngModel)]="recette.categorie">
+          <option value="">Choisir une catégorie</option>
+          <option *ngFor="let cat of categories" [value]="cat._id">
+            {{ cat.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Difficulté</label>
+        <select [(ngModel)]="recette.difficulte">
+          <option value="Facile">Facile</option>
+          <option value="Moyen">Moyen</option>
+          <option value="Difficile">Difficile</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Temps (minutes)</label>
+        <input type="number" [(ngModel)]="recette.tempsPreparation" min="1"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Ingrédients</label>
+      <div class="ingredient-input">
+        <input type="text" [(ngModel)]="ingredientTemp"
+          placeholder="Ex: Riz japonais"
+          (keyup.enter)="ajouterIngredient()"/>
+        <button type="button" class="btn btn-success" (click)="ajouterIngredient()">
+          + Ajouter
+        </button>
+      </div>
+      <div class="ingredients-list">
+        <span class="ingredient-tag" *ngFor="let ing of recette.ingredients; let i = index">
+          {{ ing }}
+          <button (click)="supprimerIngredient(i)">×</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a routerLink="/recettes" class="btn btn-secondary">Annuler</a>
+      <button (click)="soumettre()" class="btn btn-primary">
+        {{ isModification ? 'Modifier' : 'Créer la recette' }}
+      </button>
+    </div>
+  </div>
+</div>

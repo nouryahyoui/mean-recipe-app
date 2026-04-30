@@ -1,0 +1,59 @@
+<div class="container" *ngIf="recette">
+  <div class="back">
+    <a routerLink="/recettes" class="btn btn-secondary">← Retour</a>
+  </div>
+
+  <div class="detail-card">
+    <div class="detail-image">
+      <img [src]="getImage(recette)" [alt]="recette.nom" />
+    </div>
+
+    <div class="detail-content">
+      <div class="detail-header">
+        <div>
+          <h1>{{ recette.nom }}</h1>
+          <p class="categorie">📂 {{ recette.categorie?.nom }}</p>
+        </div>
+        <span [class]="getBadgeClass(recette.difficulte)">
+          {{ recette.difficulte }}
+        </span>
+      </div>
+
+      <p class="description">{{ recette.description }}</p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span class="info-icon">⏱</span>
+          <span class="info-label">TEMPS</span>
+          <span class="info-value">{{ recette.tempsPreparation }} min</span>
+        </div>
+        <div class="info-box">
+          <span class="info-icon">📊</span>
+          <span class="info-label">DIFFICULTÉ</span>
+          <span class="info-value">{{ recette.difficulte }}</span>
+        </div>
+        <div class="info-box">
+          <span class="info-icon">📂</span>
+          <span class="info-label">CATÉGORIE</span>
+          <span class="info-value">{{ recette.categorie?.nom }}</span>
+        </div>
+      </div>
+
+      <div class="ingredients">
+        <h2>🧄 Ingrédients</h2>
+        <ul>
+          <li *ngFor="let ing of recette.ingredients">{{ ing }}</li>
+        </ul>
+      </div>
+
+      <div class="actions" *ngIf="isAdmin()">
+        <a [routerLink]="['/recettes/modifier', recette._id]" class="btn btn-success">
+          ✏️ Modifier
+        </a>
+        <button (click)="supprimer()" class="btn btn-danger">
+          🗑️ Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

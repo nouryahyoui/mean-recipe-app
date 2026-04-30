@@ -1,0 +1,200 @@
+<div class="admin-container">
+
+  <div class="admin-header">
+    <div>
+      <h1>🛠️ Dashboard Admin</h1>
+      <p>Gérez vos recettes et catégories</p>
+    </div>
+    <button (click)="logout()" class="btn btn-danger">🚪 Déconnexion</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon red">🍜</div>
+      <div class="stat-info">
+        <h3>{{ recettes.length }}</h3>
+        <p>Recettes</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">📂</div>
+      <div class="stat-info">
+        <h3>{{ categories.length }}</h3>
+        <p>Catégories</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">👨‍🍳</div>
+      <div class="stat-info">
+        <h3>1</h3>
+        <p>Admin connecté</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button [class.active]="onglet === 'recettes'" (click)="onglet = 'recettes'">
+      🍜 Recettes
+    </button>
+    <button [class.active]="onglet === 'categories'" (click)="onglet = 'categories'">
+      📂 Catégories
+    </button>
+  </div>
+
+  <!-- ONGLET RECETTES -->
+  <div *ngIf="onglet === 'recettes'">
+    <div class="section-card">
+      <h2>➕ Ajouter une recette</h2>
+      <div class="alert alert-danger" *ngIf="recetteErreur">{{ recetteErreur }}</div>
+      <div class="alert alert-success" *ngIf="recetteSucces">{{ recetteSucces }}</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" [(ngModel)]="nouvelleRecette.nom" placeholder="Nom de la recette"/>
+        </div>
+        <div class="form-group">
+          <label>Catégorie *</label>
+          <select [(ngModel)]="nouvelleRecette.categorie">
+            <option value="">Choisir</option>
+            <option *ngFor="let cat of categories" [value]="cat._id">{{ cat.nom }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Difficulté</label>
+          <select [(ngModel)]="nouvelleRecette.difficulte">
+            <option>Facile</option>
+            <option>Moyen</option>
+            <option>Difficile</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="nouvelleRecette.description" rows="2"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Temps (minutes)</label>
+          <input type="number" [(ngModel)]="nouvelleRecette.tempsPreparation"/>
+        </div>
+        <div class="form-group" style="grid-column: span 2;">
+          <label>🖼️ URL de l'image</label>
+          <input type="text" [(ngModel)]="nouvelleRecette.imageUrl"
+            placeholder="https://exemple.com/image.jpg"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ingrédients</label>
+        <div class="ingredient-input">
+          <input type="text" [(ngModel)]="ingredientTemp"
+            placeholder="Ajouter un ingrédient"
+            (keyup.enter)="ajouterIngredient()"/>
+          <button class="btn btn-success" (click)="ajouterIngredient()">+</button>
+        </div>
+        <div class="tags">
+          <span class="tag" *ngFor="let ing of nouvelleRecette.ingredients; let i = index">
+            {{ ing }} <button (click)="supprimerIngredient(i)">×</button>
+          </span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" (click)="creerRecette()">
+        🍳 Créer la recette
+      </button>
+    </div>
+
+    <div class="section-card">
+      <h2>📋 Liste des recettes ({{ recettes.length }})</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Difficulté</th>
+            <th>Temps</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of recettes">
+            <td>
+              <img [src]="r.imageUrl || 'https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?w=60&h=60&fit=crop'"
+                style="width:50px;height:50px;object-fit:cover;border-radius:8px;"/>
+            </td>
+            <td><strong>{{ r.nom }}</strong></td>
+            <td>{{ r.categorie?.nom }}</td>
+            <td>
+              <span class="badge"
+                [style.background]="r.difficulte === 'Facile' ? '#d4edda' : r.difficulte === 'Moyen' ? '#fff3cd' : '#f8d7da'"
+                [style.color]="r.difficulte === 'Facile' ? '#155724' : r.difficulte === 'Moyen' ? '#856404' : '#721c24'">
+                {{ r.difficulte }}
+              </span>
+            </td>
+            <td>⏱ {{ r.tempsPreparation }} min</td>
+            <td>
+              <a [routerLink]="['/recettes/modifier', r._id]" class="btn btn-success btn-sm">
+                ✏️ Modifier
+              </a>
+              <button (click)="supprimerRecette(r._id)" class="btn btn-danger btn-sm">
+                🗑️ Supprimer
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ONGLET CATEGORIES -->
+  <div *ngIf="onglet === 'categories'">
+    <div class="section-card">
+      <h2>➕ Ajouter une catégorie</h2>
+      <div class="alert alert-danger" *ngIf="categorieErreur">{{ categorieErreur }}</div>
+      <div class="alert alert-success" *ngIf="categorieSucces">{{ categorieSucces }}</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" [(ngModel)]="nouvelleCategorie.nom" placeholder="Ex: Coréenne"/>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" [(ngModel)]="nouvelleCategorie.description" placeholder="Description"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="creerCategorie()">
+        📂 Ajouter la catégorie
+      </button>
+    </div>
+
+    <div class="section-card">
+      <h2>📋 Liste des catégories ({{ categories.length }})</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cat of categories">
+            <td><strong>{{ cat.nom }}</strong></td>
+            <td>{{ cat.description }}</td>
+            <td>
+              <button (click)="supprimerCategorie(cat._id)" class="btn btn-danger btn-sm">
+                🗑️ Supprimer
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

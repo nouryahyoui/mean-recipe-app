@@ -1,0 +1,69 @@
+<!-- HERO SECTION -->
+<div class="hero">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">🍜 Recettes Asiatiques</h1>
+    <p class="hero-subtitle">Découvrez les saveurs authentiques d'Asie</p>
+    <div class="hero-badges">
+      <span>🍣 Japonaise</span>
+      <span>🥡 Chinoise</span>
+      <span>🌶️ Thaïlandaise</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="filtres">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Rechercher une recette..."
+        [(ngModel)]="recherche"
+        (input)="filtrer()"
+      />
+    </div>
+    <select [(ngModel)]="categorieSelectionnee" (change)="filtrer()">
+      <option value="">🍽️ Toutes les catégories</option>
+      <option *ngFor="let cat of categories" [value]="cat._id">
+        {{ cat.nom }}
+      </option>
+    </select>
+  </div>
+
+  <div class="recettes-grid">
+    <div class="card" *ngFor="let recette of recettesFiltrees">
+      <div class="card-image">
+        <img [src]="getImage(recette)" [alt]="recette.nom" />
+        <div class="card-overlay">
+          <a [routerLink]="['/recettes', recette._id]" class="btn btn-primary">
+            👁️ Voir la recette
+          </a>
+        </div>
+        <span [class]="getBadgeClass(recette.difficulte)">
+          {{ recette.difficulte }}
+        </span>
+      </div>
+      <div class="card-body">
+        <h2>{{ recette.nom }}</h2>
+        <p class="description">{{ recette.description }}</p>
+        <div class="card-info">
+          <span class="info-chip">⏱ {{ recette.tempsPreparation }} min</span>
+          <span class="info-chip">📂 {{ recette.categorie?.nom }}</span>
+        </div>
+        <div class="card-actions" *ngIf="isAdmin()">
+          <a [routerLink]="['/recettes/modifier', recette._id]" class="btn btn-success">
+            ✏️ Modifier
+          </a>
+          <button (click)="supprimer(recette._id)" class="btn btn-danger">
+            🗑️ Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty" *ngIf="recettesFiltrees.length === 0">
+    <p>😔 Aucune recette trouvée</p>
+  </div>
+</div>

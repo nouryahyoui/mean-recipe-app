@@ -1,0 +1,12 @@
+<nav class="navbar">
+  <a routerLink="/recettes" class="navbar-brand">
+    <span class="logo">🍜</span>
+    <span class="title">Recettes <span class="highlight">Asiatiques</span></span>
+  </a>
+  <div class="navbar-links">
+    <a routerLink="/recettes" routerLinkActive="active">🏠 Accueil</a>
+    <a routerLink="/admin/dashboard" *ngIf="isAdmin()">🛠️ Dashboard</a>
+    <a routerLink="/admin" *ngIf="!isAdmin()" class="btn-admin">🔐 Admin</a>
+    <button *ngIf="isAdmin()" (click)="logout()" class="btn-logout">🚪 Déconnexion</button>
+  </div>
+</nav>
